@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sverige i data</title>
+<meta name="description" content="Sverige i data samlar svenska myndigheters öppna data: polishändelser, lediga jobb, vädervarningar, krisinformation, skolor och kommunfakta.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="#/">Sverige i data<small>Öppna data från myndigheter</small></a>
+  <nav class="main-nav" aria-label="Huvudmeny">
+    <div class="menu">
+      <button class="menu-btn" id="menu-justnu" aria-haspopup="true" aria-expanded="false">Just nu</button>
+      <div class="menu-panel" id="panel-justnu" hidden>
+        <a href="#/">Startsida</a>
+        <a href="#/handelser">Polishändelser</a>
+        <a href="#/varningar">Varningar &amp; krisinformation</a>
+        <a href="#/jobb">Lediga jobb</a>
+        <a href="#/om">Om sidan</a>
+      </div>
+    </div>
+    <div class="menu">
+      <button class="menu-btn" id="menu-kommun" aria-haspopup="true" aria-expanded="false">Kommun</button>
+      <div class="menu-panel" id="panel-kommun" hidden>
+        <a href="#/kommuner">Kommuner &amp; befolkning</a>
+        <a href="#/skolor">Skolor</a>
+        <a href="#/jamfor">Jämför kommuner</a>
+        <a href="#/" id="nav-min-kommun" hidden>Min kommun</a>
+      </div>
+    </div>
+  </nav>
+</header>
+<main id="app" class="container" aria-live="polite">
+  <p class="loading">Laddar…</p>
+</main>
+<footer class="site-footer">
+  <div class="inner">
+    <a class="brand" href="#/">Sverige i data<small>Öppna data från myndigheter</small></a>
+    <p>Polishändelser, lediga jobb, vädervarningar, krisinformation, skolor och kommunfakta — hämtat direkt från myndigheternas öppna API:er. Varje uppgift visas med källa, definition och årtal där det behövs.</p>
+    <ul class="sources">
+      <li><a href="https://www.kolada.se" rel="noopener">Kolada</a></li>
+      <li><a href="https://www.skolverket.se" rel="noopener">Skolverket</a></li>
+      <li><a href="https://arbetsformedlingen.se/platsbanken" rel="noopener">Arbetsförmedlingen</a></li>
+      <li><a href="https://www.smhi.se" rel="noopener">SMHI</a></li>
+      <li><a href="https://www.krisinformation.se" rel="noopener">Krisinformation</a></li>
+      <li><a href="https://polisen.se" rel="noopener">Polisen</a></li>
+      <li><a href="https://www.openstreetmap.org" rel="noopener">OpenStreetMap</a></li>
+    </ul>
+    <p class="fine">Sverige i data är ett oberoende projekt och inte en myndighetssajt. <a href="#/om">Om sidan</a> · <a href="#/om">Återkoppling</a> · Vid akut fara, ring 112.</p>
+    <p class="fine" id="visit-count" hidden></p>
+  </div>
+</footer>
+<script src="logic.js"></script>
+<script src="api.js"></script>
+<script src="app.js"></script>
+<script data-goatcounter="https://sverigeidata.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+  // GoatCounter räknar inte hash-navigering automatiskt; räkna varje vybyte.
+  window.addEventListener("hashchange", function () {
+    if (window.goatcounter && typeof window.goatcounter.count === "function") {
+      window.goatcounter.count({ path: location.pathname + location.hash });
+    }
+  });
+  // Visa totalt antal besök som en enda siffra i sidfoten. Vid fel visas ingenting.
+  fetch("https://sverigeidata.goatcounter.com/counter/TOTAL.json")
+    .then(function (res) { if (!res.ok) throw new Error(res.status); return res.json(); })
+    .then(function (data) {
+      var count = Number(String(data.count).replace(/[^0-9]/g, ""));
+      if (!Number.isFinite(count)) return;
+      var el = document.getElementById("visit-count");
+      el.textContent = count.toLocaleString("sv-SE") + " besök sedan 31 december 2026";
+      el.hidden = false;
+    })
+    .catch(function () { /* visa ingenting */ });
+</script>
+</body>
+</html>
