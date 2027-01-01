@@ -1,0 +1,68 @@
+name: Uppdatera data
+
+# Förhämtar Krisinformation och Skolverket (saknar CORS) till data/ i repot,
+# så sajten kan läsa dem same-origin. Intervallen är valda för att inte
+# belasta myndigheternas API:er i onödan: Krisinformation är tidskänslig
+# och hämtas varje timme, Skolverkets register ändras sällan och hämtas
+# en gång i veckan. Manuell körning hämtar båda.
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: uppdatera-data
+  cancel-in-progress: false
+
+jobs:
+  kris:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 * * * *'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Hämta Krisinformation
+        run: python3 scripts/hamta-data.py kris
+      - name: Committa om något ändrats
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/krisinformation.json
+          if git diff --cached --quiet; then
+            echo "Inga ändringar."
+          else
+            git commit -m "Uppdatera Krisinformation"
+            git pull --rebase origin main
+            git push
+          fi
+
+  skolor:
+    needs: kris
+    if: always() && (github.event_name == 'workflow_dispatch' || github.event.schedule == '0 4 * * 1')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Hämta Skolverket
+        run: python3 scripts/hamta-data.py skolor
+      - name: Committa om något ändrats
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "Inga ändringar."
+          else
+            git commit -m "Uppdatera Skolverkets skolenheter"
+            git pull --rebase origin main
+            git push
+          fi
